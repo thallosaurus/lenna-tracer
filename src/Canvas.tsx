@@ -11,6 +11,8 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
     const ctxRef = useRef<CanvasRenderingContext2D>(null);
     const worldScene = useRef<WorldScene>(world ?? null);
 
+    const lastPointer = useRef(0);
+
     useEffect(() => {
         if (worldScene.current === null) {
             throw new Error("missing scene context")
@@ -21,10 +23,10 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
         frameRef.current = requestAnimationFrame(renderLoop)
         //console.log(ctxRef);
 
-        setInterval(() => {
-            worldScene.current.camera.angle = (0.005 + worldScene.current.camera.angle) % 1.0
-            //console.log(worldScene.current.camera.angle)
-        }, 250);
+        /*         setInterval(() => {
+                    worldScene.current.camera.angle = (0.005 + worldScene.current.camera.angle) % 1.0
+                    //console.log(worldScene.current.camera.angle)
+                }, 250); */
     }, [])
 
     const renderLoop = (ts: number) => {
@@ -45,5 +47,10 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
         frameRef.current = requestAnimationFrame(renderLoop)
     }
 
-    return <canvas ref={canvasRef} width="640" height="480" />
+    return <canvas ref={canvasRef} width="640" height="480" onPointerMove={(e) => {
+        lastPointer.current = e.clientX;
+
+        worldScene.current.camera.angle = (ctxRef.current?.canvas.width! / 8 / (lastPointer.current)) % 1.0
+        console.log(lastPointer);
+    }} />
 }

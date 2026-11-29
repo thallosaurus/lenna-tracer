@@ -90,8 +90,8 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
     ctx.stroke();
 
     //MARK: - Scan Range
-    /*const p1 = (angle_ - degreesToRads(scene.camera.fov / 2));
-    const p2 = (angle_ + degreesToRads(scene.camera.fov / 2));
+    const p1 = (angle_ - degreesToRads(scene.camera.fov / 2)) + Math.PI / 2;
+    const p2 = (angle_ + degreesToRads(scene.camera.fov / 2)) + Math.PI / 2;
 
     ctx.beginPath();
     ctx.strokeStyle = "yellow";
@@ -115,14 +115,17 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
     const walls = shootRays(scene);
 
     for (const hit of walls) {
-        ctx.fillStyle = "purple";
+        if (hit !== null) {
 
-        ctx.fillRect(
-            hit.x * pixelDim.x - 1,
-            hit.y * pixelDim.y - 1,
-            1,
-            1
-        );
+            ctx.fillStyle = "purple";
+            
+            ctx.fillRect(
+                hit.x * pixelDim.x - 1,
+                hit.y * pixelDim.y - 1,
+                1,
+                1
+            );
+        } else continue;
     }
 
     //MARK: - Camera Dot
@@ -139,6 +142,12 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
     ctx.fill();
 }
 
+const intensityToMono = (a: number) => {
+const shade = Math.round(Math.max(0, Math.min(1, a)) * 255);
+
+return `rgb(${shade}, ${shade}, ${shade})`;
+}
+
 const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number) => {
     ctx.fillStyle = "red";
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -146,18 +155,21 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
     const h = shootRays(scene);
     for (let i = 0; i < h.length; i++) {
         const rr = h[i];
-        const width = ctx.canvas.width / h.length;
-        const height = (ctx.canvas.height / 5) * rr.distance;
-        ctx.fillStyle = "black";
+        if (rr !== null) {
 
-        //const y_offset = 5 - (r.distance * 5);
-
-        ctx.fillRect(
-            i * width,
-            ctx.canvas.height / 2 - height / 2,
-            width,
-            height
-        );
+            const width = ctx.canvas.width / h.length;
+            const height = (ctx.canvas.height / 5) * rr.distance;
+            
+            //const y_offset = 5 - (r.distance * 5);
+            
+            ctx.fillStyle = intensityToMono(rr.distance / 10)
+            ctx.fillRect(
+                i * width,
+                ctx.canvas.height / 2 - height / 2,
+                width,
+                height
+            );
+        } else continue;
     }
     //console.log(h);
 }
@@ -198,8 +210,8 @@ const Ray = (t: number, pos: Position, dir: Direction): Position => {
 const shootRays = (scene: WorldScene) => {
     const { fov, angle } = scene.camera;
 
-    const walls: RayHit[] = [];
-    const rayCount = 41;
+    const walls: (RayHit | null)[] = [];
+    const rayCount = 40;
 
     for (let i = 0; i < rayCount; i++) {
         const halfFov = degreesToRads(fov / 2);
@@ -222,11 +234,13 @@ const shootRays = (scene: WorldScene) => {
 
         
         if (hit !== null) {
-            const correctedDistance = hit.distance * Math.cos(rayAngle - (scene.camera.angle * 2 * Math.PI));
+            const correctedDistance = hit.distance * Math.cos(rayAngle - angle * 2 * Math.PI);
             walls.push({
                 ...hit,
-                //distance: correctedDistance
+                distance: correctedDistance
             });
+        } else {
+            walls.push(null)
         }
     }
 
