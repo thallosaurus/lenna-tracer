@@ -23,7 +23,7 @@ function App() {
       },
 
       // rotation 0.0..1.0
-      angle: 0.25,
+      angle: 0,
 
       fov: 65,
     }

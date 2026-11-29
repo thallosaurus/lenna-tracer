@@ -147,12 +147,17 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
     for (let i = 0; i < h.length; i++) {
         const rr = h[i];
         const width = ctx.canvas.width / h.length;
-        const height = (ctx.canvas.height / 50) * rr.distance;
+        const height = (ctx.canvas.height / 5) * rr.distance;
         ctx.fillStyle = "black";
 
         //const y_offset = 5 - (r.distance * 5);
 
-        ctx.fillRect(i * width, (100 + ctx.canvas.height / 2), width, height);
+        ctx.fillRect(
+            i * width,
+            ctx.canvas.height / 2 - height / 2,
+            width,
+            height
+        );
     }
     //console.log(h);
 }
@@ -215,8 +220,13 @@ const shootRays = (scene: WorldScene) => {
             direction
         );
 
+        
         if (hit !== null) {
-            walls.push(hit);
+            const correctedDistance = hit.distance * Math.cos(rayAngle - (scene.camera.angle * 2 * Math.PI));
+            walls.push({
+                ...hit,
+                //distance: correctedDistance
+            });
         }
     }
 
@@ -281,6 +291,7 @@ const castRay = (
 
         // Welche Grid-Grenze erreichen wir zuerst?
         if (sideDistX < sideDistY) {
+            
             distance = sideDistX;
             sideDistX += deltaDistX;
             mapX += stepX;
