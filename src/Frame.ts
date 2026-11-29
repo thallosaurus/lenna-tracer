@@ -218,7 +218,7 @@ const shootRays = (scene: WorldScene) => {
     const { fov, angle } = scene.camera;
 
     const walls: (RayHit | null)[] = [];
-    const rayCount = 40;
+    const rayCount = fov;
 
     for (let i = 0; i < rayCount; i++) {
         const halfFov = degreesToRads(fov / 2);

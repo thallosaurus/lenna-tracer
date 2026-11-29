@@ -20,15 +20,11 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
         if (isCanvasLoaded(canvasRef)) {
             ctxRef.current = canvasRef.current.getContext("2d");
         }
-        frameRef.current = requestAnimationFrame(renderLoop)
-        //console.log(ctxRef);
-
-        /*         setInterval(() => {
-                    worldScene.current.camera.angle = (0.005 + worldScene.current.camera.angle) % 1.0
-                    //console.log(worldScene.current.camera.angle)
-                }, 250); */
-
-        document.addEventListener("keydown", inputHandlerPress);
+        document.addEventListener("keydown", inputHandlerPress);            
+            frameRef.current = requestAnimationFrame(renderLoop)
+        return () => {
+            if (frameRef.current) cancelAnimationFrame(frameRef.current)
+        };
     }, [])
 
     const inputHandlerPress = (e: KeyboardEvent) => {

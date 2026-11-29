@@ -25,13 +25,14 @@ function App() {
       // rotation 0.0..1.0
       angle: 0,
 
-      fov: 65,
+      fov: 90,
     }
   });
 
   return (
     <>
       <TraceCanvas world={world.current} />
+      <a href="https://github.com/thallosaurus/lenna-tracer">Source Code</a>
     </>
   )
 }
