@@ -120,8 +120,8 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
         ctx.fillRect(
             hit.x * pixelDim.x - 1,
             hit.y * pixelDim.y - 1,
-            3,
-            3
+            1,
+            1
         );
     }
 
@@ -144,6 +144,16 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
     const h = shootRays(scene);
+    for (let i = 0; i < h.length; i++) {
+        const rr = h[i];
+        const width = ctx.canvas.width / h.length;
+        const height = (ctx.canvas.height / 50) * rr.distance;
+        ctx.fillStyle = "black";
+
+        //const y_offset = 5 - (r.distance * 5);
+
+        ctx.fillRect(i * width, (100 + ctx.canvas.height / 2), width, height);
+    }
     //console.log(h);
 }
 
@@ -180,64 +190,11 @@ const Ray = (t: number, pos: Position, dir: Direction): Position => {
     }
 }
 
-const shootRaysOld = (scene: WorldScene) => {
-    const { fov, angle } = scene.camera;
-
-    const walls = [];
-
-    const rayCount = 9;
-    for (let i = 0; i < rayCount; i++) {
-        const halfFov = degreesToRads(fov / 2);
-        const angle_ = (angle * 2 * Math.PI) - halfFov
-            + (i / (rayCount - 1)) * (2 * halfFov);
-
-        const d = {
-            x: Math.cos(angle_),
-            y: Math.sin(angle_)
-        }
-
-        //const r = Ray(5, scene.camera.pos, d);
-        const result = intersect(5, d, scene.camera.pos, { x: 0, y: 0 })!
-        //.filter((t: number) => { return t >= 0 })
-        //.sort((a: number, b: number) => a - b)
-
-        if (result === null) continue;
-        const hits = result
-            .filter((t: number) => { return t >= 0 })
-            .sort((a: number, b: number) => a - b)
-
-        if (!hits) {
-            console.log("Miss!");
-            continue;
-        } else {
-            const firstHit = hits[0];
-
-            if (firstHit !== undefined) {
-                const point = Ray(firstHit, scene.camera.pos, d)
-                //console.log(point);
-                const i = Math.floor(point.y) * scene.mapWidth + Math.floor(point.x);
-                const tile = scene.map[i];
-
-                if (tile === MapTiles.Wall) {
-                    walls.push({
-                        x: point.x,
-                        y: point.y
-                    });
-                }
-            }
-        }
-    }
-    return walls;
-    /*     return [
-            ...new Map(walls.map(point => [`${point.x},${point.y}`, point])).values()
-        ]; */
-}
-
 const shootRays = (scene: WorldScene) => {
     const { fov, angle } = scene.camera;
 
     const walls: RayHit[] = [];
-    const rayCount = 9;
+    const rayCount = 41;
 
     for (let i = 0; i < rayCount; i++) {
         const halfFov = degreesToRads(fov / 2);
@@ -265,7 +222,6 @@ const shootRays = (scene: WorldScene) => {
 
     return walls;
 };
-
 
 type RayHit = {
     x: number;

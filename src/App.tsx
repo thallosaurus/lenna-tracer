@@ -5,19 +5,21 @@ import { MapTiles } from './Frame'
 
 function App() {
   const world = useRef({
-    mapHeight: 5,
-    mapWidth: 5,
+    mapHeight: 7,
+    mapWidth: 7,
     map: [
-      MapTiles.Wall, MapTiles.Wall, MapTiles.Wall, MapTiles.Wall, MapTiles.Wall,
-      MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall,
-      MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall,
-      MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall,
-      MapTiles.Wall, MapTiles.Wall, MapTiles.Wall, MapTiles.Wall, MapTiles.Wall,
+      MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void,
+      MapTiles.Void, MapTiles.Wall, MapTiles.Wall, MapTiles.Void, MapTiles.Wall, MapTiles.Wall, MapTiles.Void,
+      MapTiles.Void, MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall, MapTiles.Void,
+      MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall,
+      MapTiles.Void, MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall, MapTiles.Void,
+      MapTiles.Void, MapTiles.Wall, MapTiles.Wall, MapTiles.Void, MapTiles.Wall, MapTiles.Wall, MapTiles.Void,
+      MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void,
     ],
     camera: {
       pos: {
-        x: 2,
-        y: 2,
+        x: 3,
+        y: 3,
       },
 
       // rotation 0.0..1.0
