@@ -27,7 +27,32 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
                     worldScene.current.camera.angle = (0.005 + worldScene.current.camera.angle) % 1.0
                     //console.log(worldScene.current.camera.angle)
                 }, 250); */
+
+        document.addEventListener("keydown", inputHandlerPress);
     }, [])
+
+    const inputHandlerPress = (e: KeyboardEvent) => {
+        switch (e.key) {
+            case "w":
+                console.log("w pressed");
+                worldScene.current.camera.pos.y += 0.05;
+                break;
+            case "s":
+                console.log("s pressed");
+                worldScene.current.camera.pos.y -= 0.05;
+                break;
+
+            case "a":
+                console.log("a pressed");
+                worldScene.current.camera.pos.x -= 0.05;
+                break;
+
+            case "d":
+                console.log("d pressed");
+                worldScene.current.camera.pos.x += 0.05;
+                break;
+        }
+    }
 
     const renderLoop = (ts: number) => {
         if (isCanvasLoaded(canvasRef)) {

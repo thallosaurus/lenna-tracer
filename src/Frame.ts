@@ -51,7 +51,7 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
     //    ctx.fillStyle = "green";
     //ctx.fillRect(0, 0, 20, 20);
 
-    const pixelDim = { x: 10, y: 10 };
+    const pixelDim = { x: 5, y: 5 };
 
     //MARK: - Map
     for (let y = 0; y < scene.mapHeight; y++) {
@@ -70,7 +70,6 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
         y: (pixelDim.y * scene.camera.pos.y) + pixelDim.y / 2,
     };
 
-    //MARK: - Ray
     //MARK: - Ray
     const angle_ = scene.camera.angle * 2 * Math.PI;
 
@@ -98,17 +97,12 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
     ctx.moveTo(middle.x, middle.y);
     ctx.lineTo(middle.x - (middle.x * Math.cos(p1)), middle.y - (middle.y * Math.sin(p1)));
     ctx.stroke();
+
     ctx.beginPath();
     ctx.strokeStyle = "yellow";
-
     ctx.moveTo(middle.x, middle.y);
     ctx.lineTo(middle.x - (middle.x * Math.cos(p2)), middle.y - (middle.y * Math.sin(p2)));
     ctx.stroke();
-
-    /*ctx.beginPath();
-    ctx.arc(middle.x, middle.y, Math.sqrt(pixelDim.x ** 2 + pixelDim.y ** 2), p2, p2)
-    ctx.fillStyle = "purple";
-    ctx.fill();*/
 
     //MARK: - Rays
 
@@ -149,8 +143,11 @@ const intensityToMono = (a: number) => {
 }
 
 const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number) => {
-    ctx.fillStyle = "red";
-    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.fillStyle = "lightblue";
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height / 2);
+
+    ctx.fillStyle = "darkblue";
+    ctx.fillRect(0, ctx.canvas.height / 2, ctx.canvas.width, ctx.canvas.height / 2);
 
     const horizon = ctx.canvas.height / 2;
     const focalLength =
