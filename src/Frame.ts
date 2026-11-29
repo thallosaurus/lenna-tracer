@@ -118,7 +118,7 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
         if (hit !== null) {
 
             ctx.fillStyle = "purple";
-            
+
             ctx.fillRect(
                 hit.x * pixelDim.x - 1,
                 hit.y * pixelDim.y - 1,
@@ -143,33 +143,43 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
 }
 
 const intensityToMono = (a: number) => {
-const shade = Math.round(Math.max(0, Math.min(1, a)) * 255);
+    const shade = Math.round(Math.max(0, Math.min(1, a)) * 255);
 
-return `rgb(${shade}, ${shade}, ${shade})`;
+    return `rgb(${shade}, ${shade}, ${shade})`;
 }
 
 const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number) => {
     ctx.fillStyle = "red";
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
+    const horizon = ctx.canvas.height / 2;
+    const focalLength =
+        (ctx.canvas.width / 2) /
+        Math.tan(degreesToRads(scene.camera.fov / 2));
+
     const h = shootRays(scene);
     for (let i = 0; i < h.length; i++) {
         const rr = h[i];
-        if (rr !== null) {
+        if (rr === null) continue;
 
-            const width = ctx.canvas.width / h.length;
-            const height = (ctx.canvas.height / 5) * rr.distance;
-            
-            //const y_offset = 5 - (r.distance * 5);
-            
-            ctx.fillStyle = intensityToMono(rr.distance / 10)
-            ctx.fillRect(
-                i * width,
-                ctx.canvas.height / 2 - height / 2,
-                width,
-                height
-            );
-        } else continue;
+        const wallHeight = Math.min(
+            ctx.canvas.height * 2,
+            focalLength / Math.max(rr.distance, 0.001)
+        );
+
+        const width = ctx.canvas.width / h.length;
+        //const height = (ctx.canvas.height / 5) * rr.distance;
+
+        //const y_offset = 5 - (r.distance * 5);
+
+        ctx.fillStyle = intensityToMono(1 - Math.min(rr.distance / 3, 1));
+        ctx.fillRect(
+            i * width,
+            //ctx.canvas.height / 2 - height / 2,
+            horizon - wallHeight / 2,
+            width + 1,
+            wallHeight
+        );
     }
     //console.log(h);
 }
@@ -228,11 +238,14 @@ const shootRays = (scene: WorldScene) => {
 
         const hit = castRay(
             scene,
-            scene.camera.pos,
+            {
+                x: scene.camera.pos.x + 0.5,
+                y: scene.camera.pos.y + 0.5
+            },
             direction
         );
 
-        
+
         if (hit !== null) {
             const correctedDistance = hit.distance * Math.cos(rayAngle - angle * 2 * Math.PI);
             walls.push({
@@ -305,7 +318,7 @@ const castRay = (
 
         // Welche Grid-Grenze erreichen wir zuerst?
         if (sideDistX < sideDistY) {
-            
+
             distance = sideDistX;
             sideDistX += deltaDistX;
             mapX += stepX;
