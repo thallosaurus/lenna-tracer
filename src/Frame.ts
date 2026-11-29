@@ -146,7 +146,7 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
     ctx.fillStyle = "lightblue";
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height / 2);
 
-    ctx.fillStyle = "darkblue";
+    ctx.fillStyle = "lightgrey";
     ctx.fillRect(0, ctx.canvas.height / 2, ctx.canvas.width, ctx.canvas.height / 2);
 
     const horizon = ctx.canvas.height / 2;
