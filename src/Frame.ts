@@ -102,6 +102,52 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
     ctx.fillStyle = "purple";
     ctx.fill();*/
 
+    //MARK: - Rays
+
+    const { fov, angle } = scene.camera;
+    const walls = [];
+    const rayCount = 9;
+
+    for (let i = 0; i < rayCount; i++) {
+        const halfFov = degreesToRads(fov / 2);
+        const angle_ = (angle * 2 * Math.PI) - halfFov
+            + (i / (rayCount - 1)) * (2 * halfFov);
+
+        const d = {
+            x: Math.cos(angle_),
+            y: Math.sin(angle_)
+        }
+
+        //const r = Ray(5, scene.camera.pos, d);
+        const hits = intersect(5, d, scene.camera.pos, { x: 0, y: 0 })!
+        //.filter((t: number) => { return t >= 0 })
+        //.sort((a: number, b: number) => a - b)
+
+        if (!hits) {
+            console.log("Miss!");
+            continue;
+        } else {
+            const firstHit = hits[0];
+
+            if (firstHit) {
+                const point = Ray(firstHit, scene.camera.pos, d)
+                //console.log(point);
+                ctx.fillStyle = "purple"
+                ctx.fillRect(point.x, point.y, 2, 2)
+                //const i = Math.floor(point.y) * scene.mapWidth + Math.floor(point.x);
+
+                //const tile = scene.map[i];
+
+                /*if (tile === MapTiles.Wall) {
+                    walls.push({
+                        x: point.x,
+                        y: point.y
+                    });
+                }*/
+            }
+        }
+    }
+
     //MARK: - Camera Dot
     ctx.beginPath();
     ctx.arc(
@@ -120,50 +166,22 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
     ctx.fillStyle = "red";
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
-    for (let scale = 0.05; scale < 1; scale += 0.05) {
-        const h = shootRays(scene);
-        console.log(h);
-        debugger;
-    }
+    const h = shootRays(scene);
+    console.log(h);
 }
 
-function intersectNew(radius: number, direction: Direction, origin: Position, center: Position) {
-    const dx = direction.x;
-    const dy = direction.y;
-
-    const ox = origin.x - center.x;
-    const oy = origin.y - center.y;
-
-    const a = dx * dx + dy * dy;
-    const b = 2 * (dx * ox + dy * oy);
-    const c = ox * ox + oy * oy - radius * radius;
-
-    const discriminant = b * b - 4 * a * c;
-
-    if (discriminant < 0) {
-        return null;
-    }
-
-    const sqrtD = Math.sqrt(discriminant);
-
-    const t1 = (-b - sqrtD) / (2 * a);
-    const t2 = (-b + sqrtD) / (2 * a);
-
-    return [ t1, t2 ];
-}
-
-const intersect = (radius: number, d: Direction, pos: Position): [t1: number, t2: number] | null => {
+const intersect = (radius: number, d: Direction, pos: Position, center: Position): [t1: number, t2: number] | null => {
     const [a, b, c] = [
         (d.x ** 2) + (d.y ** 2),
         2 * (
             d.x * (
-                pos.x
+                pos.x - center.x
             )
             + d.y * (
-                pos.y
+                pos.y - center.y
             )
         ),
-        ((pos.x) ** 2 + (pos.y) ** 2) - (radius ** 2)
+        ((pos.x - center.x) ** 2 + (pos.y - center.y) ** 2) - (radius ** 2)
     ];
 
     const D = (b ** 2) - 4 * a * c;
@@ -193,7 +211,7 @@ const shootRays = (scene: WorldScene) => {
     const rayCount = 9;
     for (let i = 0; i < rayCount; i++) {
         const halfFov = degreesToRads(fov / 2);
-        const angle_ = angle - halfFov
+        const angle_ = (angle * 2 * Math.PI) - halfFov
             + (i / (rayCount - 1)) * (2 * halfFov);
 
         const d = {
@@ -202,9 +220,14 @@ const shootRays = (scene: WorldScene) => {
         }
 
         //const r = Ray(5, scene.camera.pos, d);
-        const hits = intersectNew(5, d, scene.camera.pos, {x:0, y:0})!
+        const result = intersect(5, d, scene.camera.pos, { x: 0, y: 0 })!
+        //.filter((t: number) => { return t >= 0 })
+        //.sort((a: number, b: number) => a - b)
+
+        if (result === null) continue;
+        const hits = result
             .filter((t: number) => { return t >= 0 })
-            //.sort((a: number, b: number) => a - b)
+            .sort((a: number, b: number) => a - b)
 
         if (!hits) {
             console.log("Miss!");
@@ -212,7 +235,7 @@ const shootRays = (scene: WorldScene) => {
         } else {
             const firstHit = hits[0];
 
-            if (firstHit) {
+            if (firstHit !== undefined) {
                 const point = Ray(firstHit, scene.camera.pos, d)
                 //console.log(point);
                 const i = Math.floor(point.y) * scene.mapWidth + Math.floor(point.x);
@@ -220,14 +243,15 @@ const shootRays = (scene: WorldScene) => {
 
                 if (tile === MapTiles.Wall) {
                     walls.push({
-                        x: Math.floor(point.x),
-                        y: Math.floor(point.y)
+                        x: point.x,
+                        y: point.y
                     });
                 }
             }
         }
     }
-    return [
-        ...new Map(walls.map(point => [`${point.x},${point.y}`, point])).values()
-    ];
+    return walls;
+    /*     return [
+            ...new Map(walls.map(point => [`${point.x},${point.y}`, point])).values()
+        ]; */
 }

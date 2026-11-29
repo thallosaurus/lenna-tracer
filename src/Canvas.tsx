@@ -21,10 +21,10 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
         frameRef.current = requestAnimationFrame(renderLoop)
         console.log(ctxRef);
 
-        setInterval(() => {
+        /*setInterval(() => {
             worldScene.current.camera.angle = (0.005 + worldScene.current.camera.angle) % 1.0
             //console.log(worldScene.current.camera.angle)
-        }, 250);
+        }, 250);*/
     }, [])
 
     const renderLoop = (ts: number) => {
@@ -42,7 +42,7 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
                 ts
             );
         }
-        frameRef.current = requestAnimationFrame(renderLoop)
+        //frameRef.current = requestAnimationFrame(renderLoop)
     }
 
     return <canvas ref={canvasRef} width="640" height="480" />
