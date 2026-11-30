@@ -1,8 +1,12 @@
 import { useEffect, useRef, type RefObject } from "react"
-import { type WorldScene, Frame } from "./Frame";
+import Frame, { type WorldScene } from "./Frame";
 
 function isCanvasLoaded(canvas: RefObject<HTMLCanvasElement | null>): canvas is RefObject<HTMLCanvasElement> {
     return canvas.current !== null
+}
+
+function InputHandler() {
+    
 }
 
 export const TraceCanvas = ({ world }: { world: WorldScene }) => {
@@ -18,8 +22,11 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
             throw new Error("missing scene context")
         }
         if (isCanvasLoaded(canvasRef)) {
+
             ctxRef.current = canvasRef.current.getContext("2d");
         }
+
+
         document.addEventListener("keydown", inputHandlerPress);            
             frameRef.current = requestAnimationFrame(renderLoop)
         return () => {

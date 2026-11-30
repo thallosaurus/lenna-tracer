@@ -33,7 +33,7 @@ type CameraProperties = {
     fov: number
 }
 
-export const Frame = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number) => {
+export default (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number) => {
     Background(scene, ctx, ts);
     MiniMap(scene, ctx);
 }
@@ -165,52 +165,14 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
         );
 
         const width = ctx.canvas.width / h.length;
-        //const height = (ctx.canvas.height / 5) * rr.distance;
-
-        //const y_offset = 5 - (r.distance * 5);
 
         ctx.fillStyle = intensityToMono(1 - Math.min(rr.distance / 3, 1));
         ctx.fillRect(
             i * width,
-            //ctx.canvas.height / 2 - height / 2,
             horizon - wallHeight / 2,
             width + 1,
             wallHeight
         );
-    }
-    //console.log(h);
-}
-
-const intersect = (radius: number, d: Direction, pos: Position, center: Position): [t1: number, t2: number] | null => {
-    const [a, b, c] = [
-        (d.x ** 2) + (d.y ** 2),
-        2 * (
-            d.x * (
-                pos.x - center.x
-            )
-            + d.y * (
-                pos.y - center.y
-            )
-        ),
-        ((pos.x - center.x) ** 2 + (pos.y - center.y) ** 2) - (radius ** 2)
-    ];
-
-    const D = (b ** 2) - 4 * a * c;
-
-    if (D < 0) {
-        return null;
-    }
-
-    return [
-        (-b - Math.sqrt(D)) / (2 * a),
-        (-b + Math.sqrt(D)) / (2 * a)
-    ]
-}
-
-const Ray = (t: number, pos: Position, dir: Direction): Position => {
-    return {
-        x: (pos.x + (t * dir.x)),
-        y: (pos.y + (t * dir.y))
     }
 }
 
