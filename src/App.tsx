@@ -18,29 +18,24 @@ function App() {
       MapTiles.Void, MapTiles.Wall, MapTiles.Wall, MapTiles.Void, MapTiles.Wall, MapTiles.Wall, MapTiles.Void,
       MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void,
     ],
-    camera: {
-      pos: {
-        x: 3,
-        y: 3,
-      },
-    },
-    angle: 0,
-
-    fov: 90,
   })
 
-  return (
-    <>
-      <UIProvider>
 
-        <MapEditor scene={scene} apply={(s) => setScene({
-          ...scene,
-          ...s
-        })} />
-        <TraceCanvas scene={scene} />
-      </UIProvider>
-    </>
-  )
+
+return (
+  <>
+    <UIProvider>
+
+      <MapEditor scene={scene} apply={(s) => setScene({
+        ...scene,
+        ...s
+      })} />
+      <TraceCanvas scene={{
+        ...scene
+      }} />
+    </UIProvider>
+  </>
+)
 }
 
 export default App

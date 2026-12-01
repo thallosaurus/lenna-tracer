@@ -38,7 +38,7 @@ type Direction = {
     y: number
 }
 
-type Position = {
+export type Position = {
     x: number,
     y: number
 }
@@ -53,7 +53,9 @@ type CameraProperties = {
     fov: number
 }
 
-export default (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number) => {
+type RenderingContext2d = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+export default (scene: WorldScene, ctx: RenderingContext2d, ts: number) => {
     Background(scene, ctx, ts);
     MiniMap(scene, ctx);
 }
@@ -67,7 +69,7 @@ const MiniMapColor = (tile: MapTiles) => {
     }
 }
 
-const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
+const MiniMap = (scene: WorldScene, ctx: RenderingContext2d) => {
     //    ctx.fillStyle = "green";
     //ctx.fillRect(0, 0, 20, 20);
 
@@ -162,7 +164,7 @@ const intensityToMono = (a: number) => {
     return `rgb(${shade}, ${shade}, ${shade})`;
 }
 
-const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number) => {
+const Background = (scene: WorldScene, ctx: RenderingContext2d, ts: number) => {
     ctx.fillStyle = "lightblue";
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height / 2);
 

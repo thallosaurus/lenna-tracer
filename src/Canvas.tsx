@@ -1,44 +1,123 @@
 import { useEffect, useRef, type RefObject } from "react"
-import Frame, { type WorldScene } from "./Frame";
+import Frame, { type MapProps, type WorldScene } from "./Frame";
 import { movement, pointerMove, registerAcquireLock, registerKeyHandler } from "./Camera";
+import type { WorkerMessage } from "./worker/status";
 
 function isPropLoaded<T>(p: RefObject<T | null>): p is RefObject<T> {
     return p.current !== null;
 }
 
-function resizeCanvas(canvas: RefObject<HTMLCanvasElement>) {
-const dpr = window.devicePixelRatio || 1;
+function resizeUICanvas(canvas: RefObject<HTMLCanvasElement>) {
+    const dpr = window.devicePixelRatio || 1;
 
-canvas.current.width = window.innerWidth * dpr;
-canvas.current.height = window.innerHeight * dpr;
+    canvas.current.width = window.innerWidth * dpr;
+    canvas.current.height = window.innerHeight * dpr;
 
-canvas.current.style.width = `${window.innerWidth}px`;
-canvas.current.style.height = `${window.innerHeight}px`;
+    canvas.current.style.width = `${window.innerWidth}px`;
+    canvas.current.style.height = `${window.innerHeight}px`;
 }
 
-export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
+export const TraceCanvas = ({ scene }: { scene: MapProps }) => {
     const frameRef = useRef<number | null>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const ctxRef = useRef<CanvasRenderingContext2D>(null);
 
+    const workerRef = useRef<Worker | null>(null)
+    const bufferRef = useRef<SharedArrayBuffer>(null)
+
     useEffect(() => {
+        workerRef.current = new Worker(new URL("./worker/worker.ts", import.meta.url), { type: "module" });
+        const view = {
+            camera: {
+                pos: {
+                    x: 3,
+                    y: 3,
+                },
+            },
+            angle: 0,
+
+            fov: 90,
+        }
+        const workerLoop = (ts: number) => {
+            movement({
+                ...scene,
+                ...view
+            });
+            if (isPropLoaded(workerRef)) {
+                sendWorkerMessage(workerRef.current, {
+                    msg: "render",
+                    payload: {
+                        ts
+                    }
+                })
+            }
+        }
+
         if (isPropLoaded(canvasRef)) {
             if (!scene) {
                 throw new Error("missing world")
             }
+            ctxRef.current = canvasRef.current.getContext("2d");
+            resizeUICanvas(canvasRef);
+            const { width: w, height: h } = canvasRef.current;
+
+            bufferRef.current = new SharedArrayBuffer(w * h * 4);
+            const pixels = new Uint8ClampedArray(bufferRef.current);
+            workerRef.current.addEventListener("message", (e) => {
+
+                //console.log("ui", e.data);
+                let { msg } = (e.data as WorkerMessage);
+
+                switch (msg) {
+                    case "frame":
+                        {
+                            if (isPropLoaded(ctxRef)) {
+                                const imageData = ctxRef.current.createImageData(canvasRef.current.width, canvasRef.current.height);
+                                imageData!.data.set(pixels);
+                                ctxRef.current.putImageData(imageData, 0, 0)
+                            }
+                            frameRef.current = requestAnimationFrame(workerLoop)
+                        }
+                        break;
+                }
+
+            })
+            sendWorkerMessage(workerRef.current, {
+                msg: "memory",
+                payload: {
+                    sab: bufferRef.current,
+                    width: canvasRef.current.width,
+                    height: canvasRef.current.height,
+                }
+            })
+
+            sendWorkerMessage(workerRef.current, {
+                msg: "map",
+                payload: {
+                    map: scene
+                }
+            })
 
             window.addEventListener("resize", (e) => {
-                resizeCanvas(canvasRef);
+                resizeUICanvas(canvasRef);
+                if (workerRef.current) {
+                    sendWorkerMessage(workerRef.current, {
+                        msg: "resize",
+                        payload: {
+                            width: canvasRef.current.width,
+                            height: canvasRef.current.height,
+                        }
+                    })
+                }
             });
-            resizeCanvas(canvasRef);
 
-            ctxRef.current = canvasRef.current.getContext("2d");
-            pointerMove(scene, canvasRef);
+
+            pointerMove(view, canvasRef);
             registerAcquireLock(canvasRef);
             registerKeyHandler(() => {
                 //showMenu("mapEditor")
             })
-            frameRef.current = requestAnimationFrame(renderLoop)         
+            frameRef.current = requestAnimationFrame(workerLoop)
         }
         return () => {
             if (frameRef.current) cancelAnimationFrame(frameRef.current)
@@ -46,29 +125,9 @@ export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
         };
     }, [canvasRef, scene]);
 
-    const renderLoop = (ts: number) => {
-        if (isPropLoaded(canvasRef)) {
-            movement(scene);
-
-            ctxRef.current?.clearRect(
-                0,
-                0,
-                ctxRef.current.canvas.width,
-                ctxRef.current.canvas.height
-            )
-
-            Frame(
-                scene,
-                ctxRef.current!,
-                ts
-            );
-        }
-        frameRef.current = requestAnimationFrame(renderLoop)
-    }
-
     return <canvas ref={canvasRef} />
 }
 
-function showMenu(arg0: string) {
-    throw new Error("Function not implemented.");
+function sendWorkerMessage(w: Worker, msg: WorkerMessage) {
+    w.postMessage(msg);
 }
