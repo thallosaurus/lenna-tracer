@@ -3,7 +3,7 @@ import { MapTiles, type MapProps } from "./Frame";
 
 export function MapEditor({ scene, apply }: { scene: MapProps, apply: (scene: MapProps) => void }) {
     return (
-        <dialog open>
+        <dialog open={false}>
             <div className="matrix">
                 {Array.from({ length: scene.mapHeight }, (_, y) => (
                     <div className="row" key={y}>
