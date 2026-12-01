@@ -248,6 +248,7 @@ type RayHit = {
     distance: number;
     tileX: number;
     tileY: number;
+    mapIndex: number;
     side: "x" | "y";
 };
 
@@ -332,6 +333,7 @@ const castRay = (
                 distance,
                 tileX: mapX,
                 tileY: mapY,
+                mapIndex: index,
                 side
             };
         }

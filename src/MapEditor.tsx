@@ -1,9 +1,10 @@
-import { useState, type RefObject } from "react";
 import { MapTiles, type MapProps } from "./Frame";
+import { useUI } from "./context";
 
 export function MapEditor({ scene, apply }: { scene: MapProps, apply: (scene: MapProps) => void }) {
+    const { activeMenu, hideMenu } = useUI();
     return (
-        <dialog open={false}>
+        <dialog open={activeMenu === "mapEditor"}>
             <div className="matrix">
                 {Array.from({ length: scene.mapHeight }, (_, y) => (
                     <div className="row" key={y}>

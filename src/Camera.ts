@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import { shootRays, type MapProps, type ViewProps, type WorldScene } from "./Frame";
+import { useUI, type MenuType } from "./context";
 
 const SENSITIVITY = 0.002;
 const SPEED = 0.05;
@@ -62,8 +63,9 @@ export function movement(props: WorldScene) {
     }
 }
 
-export function registerKeyHandler() {
+export function registerKeyHandler(showMenu: () => void) {
     document.addEventListener("keydown", (e) => {
+        const { showMenu } = useUI();
         if (inputState.has(e.key)) {
             e.preventDefault();
             inputState.set(e.key, true);
@@ -72,11 +74,12 @@ export function registerKeyHandler() {
             switch (e.key) {
                 case "m":
                     alert("map");
-                break;
+                    
+                    break;
             }
         }
     });
-    
+
     document.addEventListener("keyup", (e) => {
         if (inputState.has(e.key)) {
             e.preventDefault();

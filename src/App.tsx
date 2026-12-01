@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
+import { createContext, useContext, useRef, useState } from 'react'
 //import './App.css'
 import { TraceCanvas } from './Canvas'
-import { MapTiles } from './Frame'
+import { MapTiles, type WorldScene } from './Frame'
 import { MapEditor } from './MapEditor';
+import { UIProvider } from "./context";
 
 function App() {
-
   const [scene, setScene] = useState({
     mapHeight: 7,
     mapWidth: 7,
@@ -31,11 +31,14 @@ function App() {
 
   return (
     <>
-      <MapEditor scene={scene} apply={(s) => setScene({
-        ...scene,
-        ...s
-      })} />
-      <TraceCanvas scene={scene} />
+      <UIProvider>
+
+        <MapEditor scene={scene} apply={(s) => setScene({
+          ...scene,
+          ...s
+        })} />
+        <TraceCanvas scene={scene} />
+      </UIProvider>
     </>
   )
 }

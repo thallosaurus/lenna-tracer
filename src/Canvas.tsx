@@ -35,7 +35,9 @@ export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
             ctxRef.current = canvasRef.current.getContext("2d");
             pointerMove(scene, canvasRef);
             registerAcquireLock(canvasRef);
-            registerKeyHandler()
+            registerKeyHandler(() => {
+                //showMenu("mapEditor")
+            })
             frameRef.current = requestAnimationFrame(renderLoop)         
         }
         return () => {
@@ -65,4 +67,8 @@ export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
     }
 
     return <canvas ref={canvasRef} />
+}
+
+function showMenu(arg0: string) {
+    throw new Error("Function not implemented.");
 }
