@@ -1,21 +1,16 @@
 import { useEffect, useRef, type RefObject } from "react"
 import Frame, { type WorldScene } from "./Frame";
+import { movement, pointerMove, registerAcquireLock, registerKeyHandler } from "./Camera";
 
 function isCanvasLoaded(canvas: RefObject<HTMLCanvasElement | null>): canvas is RefObject<HTMLCanvasElement> {
     return canvas.current !== null
 }
 
-function InputHandler() {
-    
-}
-
-export const TraceCanvas = ({ world }: { world: WorldScene }) => {
+export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
     const frameRef = useRef<number | null>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const ctxRef = useRef<CanvasRenderingContext2D>(null);
-    const worldScene = useRef<WorldScene>(world ?? null);
-
-    const lastPointer = useRef(0);
+    const worldScene = useRef<WorldScene>(scene ?? null);
 
     useEffect(() => {
         if (worldScene.current === null) {
@@ -24,41 +19,23 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
         if (isCanvasLoaded(canvasRef)) {
 
             ctxRef.current = canvasRef.current.getContext("2d");
-        }
-
-
-        document.addEventListener("keydown", inputHandlerPress);            
+            pointerMove(worldScene.current, canvasRef);
+            registerAcquireLock(canvasRef);
+            registerKeyHandler()
             frameRef.current = requestAnimationFrame(renderLoop)
+            
+            
+            /*document.addEventListener("keydown", inputHandlerPress);   */         
+        }
         return () => {
             if (frameRef.current) cancelAnimationFrame(frameRef.current)
         };
     }, [])
 
-    const inputHandlerPress = (e: KeyboardEvent) => {
-        switch (e.key) {
-            case "w":
-                console.log("w pressed");
-                worldScene.current.camera.pos.y += 0.05;
-                break;
-            case "s":
-                console.log("s pressed");
-                worldScene.current.camera.pos.y -= 0.05;
-                break;
-
-            case "a":
-                console.log("a pressed");
-                worldScene.current.camera.pos.x -= 0.05;
-                break;
-
-            case "d":
-                console.log("d pressed");
-                worldScene.current.camera.pos.x += 0.05;
-                break;
-        }
-    }
-
     const renderLoop = (ts: number) => {
         if (isCanvasLoaded(canvasRef)) {
+            movement(worldScene.current);
+
             ctxRef.current?.clearRect(
                 0,
                 0,
@@ -75,10 +52,5 @@ export const TraceCanvas = ({ world }: { world: WorldScene }) => {
         frameRef.current = requestAnimationFrame(renderLoop)
     }
 
-    return <canvas ref={canvasRef} width="640" height="480" onPointerMove={(e) => {
-        lastPointer.current = e.clientX;
-
-        worldScene.current.camera.angle = (ctxRef.current?.canvas.width! / 8 / (lastPointer.current)) % 1.0
-        console.log(lastPointer);
-    }} />
+    return <canvas ref={canvasRef} width="640" height="480" />
 }

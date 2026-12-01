@@ -4,7 +4,7 @@ import { TraceCanvas } from './Canvas'
 import { MapTiles } from './Frame'
 
 function App() {
-  const world = useRef({
+  const scene = useRef({
     mapHeight: 7,
     mapWidth: 7,
     map: [
@@ -23,15 +23,15 @@ function App() {
       },
 
       // rotation 0.0..1.0
-      angle: 0,
+    },
+    angle: 0,
 
-      fov: 90,
-    }
+    fov: 90,
   });
 
   return (
     <>
-      <TraceCanvas world={world.current} />
+      <TraceCanvas scene={scene.current} />
       <a href="https://github.com/thallosaurus/lenna-tracer">Source Code</a>
     </>
   )

@@ -1,17 +1,36 @@
 const degreesToRads = (deg: number) => (deg * Math.PI) / 180.0;
 const radsToDegrees = (rad: number) => (rad * 180.0) / Math.PI;
 
+export type MapProps = {
+    mapHeight: number,
+    mapWidth: number,
+    map: MapTiles[]
+}
+
+export type ViewProps = {
+    camera: {
+        pos: {
+            x: number,
+            y: number,
+        },
+    },
+    angle: number,
+    fov: number
+}
+
 export enum MapTiles {
     Void = 0,
     Wall = 1
 }
 
-export type WorldScene = {
+/*export type WorldScene = {
     mapWidth: number,
     mapHeight: number,
     map: MapTiles[],
     camera: CameraProperties
-}
+}*/
+
+export type WorldScene = ViewProps & MapProps;
 
 type Direction = {
     x: number,
@@ -71,7 +90,7 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
     };
 
     //MARK: - Ray
-    const angle_ = scene.camera.angle * 2 * Math.PI;
+    const angle_ = scene.angle * 2 * Math.PI;
 
     const dir = {
         x: Math.sin(angle_),
@@ -89,8 +108,8 @@ const MiniMap = (scene: WorldScene, ctx: CanvasRenderingContext2D) => {
     ctx.stroke();
 
     //MARK: - Scan Range
-    const p1 = (angle_ - degreesToRads(scene.camera.fov / 2)) + Math.PI / 2;
-    const p2 = (angle_ + degreesToRads(scene.camera.fov / 2)) + Math.PI / 2;
+    const p1 = (angle_ - degreesToRads(scene.fov / 2)) + Math.PI / 2;
+    const p2 = (angle_ + degreesToRads(scene.fov / 2)) + Math.PI / 2;
 
     ctx.beginPath();
     ctx.strokeStyle = "yellow";
@@ -152,7 +171,7 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
     const horizon = ctx.canvas.height / 2;
     const focalLength =
         (ctx.canvas.width / 2) /
-        Math.tan(degreesToRads(scene.camera.fov / 2));
+        Math.tan(degreesToRads(scene.fov / 2));
 
     const h = shootRays(scene);
     for (let i = 0; i < h.length; i++) {
@@ -177,7 +196,7 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
 }
 
 const shootRays = (scene: WorldScene) => {
-    const { fov, angle } = scene.camera;
+    const { fov, angle } = scene;
 
     const walls: (RayHit | null)[] = [];
     const rayCount = fov;
@@ -218,6 +237,8 @@ const shootRays = (scene: WorldScene) => {
 
     return walls;
 };
+
+// AI Slop ahead - I was too tired for anything ok
 
 type RayHit = {
     x: number;
