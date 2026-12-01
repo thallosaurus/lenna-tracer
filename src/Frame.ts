@@ -195,7 +195,7 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
     }
 }
 
-const shootRays = (scene: WorldScene, count: number | null = null) => {
+export const shootRays = (scene: WorldScene, count: number | null = null) => {
     const { fov, angle } = scene;
 
     const walls: (RayHit | null)[] = [];

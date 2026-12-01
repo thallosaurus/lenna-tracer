@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { MapProps, ViewProps } from "./Frame";
+import { shootRays, type MapProps, type ViewProps, type WorldScene } from "./Frame";
 
 const SENSITIVITY = 0.002;
 const SPEED = 0.05;
@@ -13,7 +13,10 @@ const inputState = new Map<string, boolean>([["w", false], ["a", false], [
  * Apply movement onto the scene
  * @param props 
  */
-export function movement(props: ViewProps) {
+export function movement(props: WorldScene) {
+
+    const forward_ray = shootRays(props)
+
     const angle = props.angle * 2 * Math.PI;
 
     const forwardX = Math.sin(angle);
