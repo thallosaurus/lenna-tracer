@@ -173,7 +173,7 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
         (ctx.canvas.width / 2) /
         Math.tan(degreesToRads(scene.fov / 2));
 
-    const h = shootRays(scene);
+    const h = shootRays(scene, ctx.canvas.width);
     for (let i = 0; i < h.length; i++) {
         const rr = h[i];
         if (rr === null) continue;
@@ -195,11 +195,11 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
     }
 }
 
-const shootRays = (scene: WorldScene) => {
+const shootRays = (scene: WorldScene, count: number | null = null) => {
     const { fov, angle } = scene;
 
     const walls: (RayHit | null)[] = [];
-    const rayCount = fov;
+    const rayCount = count ?? fov;
 
     for (let i = 0; i < rayCount; i++) {
         const halfFov = degreesToRads(fov / 2);

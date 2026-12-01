@@ -2,19 +2,12 @@ import type { RefObject } from "react";
 import type { MapProps, ViewProps } from "./Frame";
 
 const SENSITIVITY = 0.002;
-const SPEED = 0.01;
+const SPEED = 0.05;
 
 const inputState = new Map<string, boolean>([["w", false], ["a", false], [
     "s",
     false,
 ], ["d", false]]);
-
-/*function CameraInputHandler({ camera, angle, fov }: ViewProps) {
-    camera.pos = {
-        x: Math.cos(angle),
-        y: Math.sin(angle),
-    };
-}*/
 
 /**
  * Apply movement onto the scene
@@ -69,6 +62,12 @@ export function registerKeyHandler() {
             e.preventDefault();
             inputState.set(e.key, true);
             console.log(inputState);
+        } else {
+            switch (e.key) {
+                case "m":
+                    alert("map");
+                break;
+            }
         }
     });
     

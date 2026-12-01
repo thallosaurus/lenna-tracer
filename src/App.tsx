@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import './App.css'
+//import './App.css'
 import { TraceCanvas } from './Canvas'
 import { MapTiles } from './Frame'
 
@@ -21,8 +21,6 @@ function App() {
         x: 3,
         y: 3,
       },
-
-      // rotation 0.0..1.0
     },
     angle: 0,
 
@@ -32,7 +30,6 @@ function App() {
   return (
     <>
       <TraceCanvas scene={scene.current} />
-      <a href="https://github.com/thallosaurus/lenna-tracer">Source Code</a>
     </>
   )
 }

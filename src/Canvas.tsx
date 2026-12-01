@@ -2,8 +2,18 @@ import { useEffect, useRef, type RefObject } from "react"
 import Frame, { type WorldScene } from "./Frame";
 import { movement, pointerMove, registerAcquireLock, registerKeyHandler } from "./Camera";
 
-function isCanvasLoaded(canvas: RefObject<HTMLCanvasElement | null>): canvas is RefObject<HTMLCanvasElement> {
-    return canvas.current !== null
+function isPropLoaded<T>(p: RefObject<T | null>): p is RefObject<T> {
+    return p.current !== null;
+}
+
+function resizeCanvas(canvas: RefObject<HTMLCanvasElement>) {
+const dpr = window.devicePixelRatio || 1;
+
+canvas.current.width = window.innerWidth * dpr;
+canvas.current.height = window.innerHeight * dpr;
+
+canvas.current.style.width = `${window.innerWidth}px`;
+canvas.current.style.height = `${window.innerHeight}px`;
 }
 
 export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
@@ -13,27 +23,30 @@ export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
     const worldScene = useRef<WorldScene>(scene ?? null);
 
     useEffect(() => {
-        if (worldScene.current === null) {
-            throw new Error("missing scene context")
-        }
-        if (isCanvasLoaded(canvasRef)) {
+        if (isPropLoaded(canvasRef)) {
+            if (!isPropLoaded(worldScene)) {
+                throw new Error("missing world")
+            }
+
+            window.addEventListener("resize", (e) => {
+                resizeCanvas(canvasRef);
+            });
+            resizeCanvas(canvasRef);
 
             ctxRef.current = canvasRef.current.getContext("2d");
             pointerMove(worldScene.current, canvasRef);
             registerAcquireLock(canvasRef);
             registerKeyHandler()
-            frameRef.current = requestAnimationFrame(renderLoop)
-            
-            
-            /*document.addEventListener("keydown", inputHandlerPress);   */         
+            frameRef.current = requestAnimationFrame(renderLoop)         
         }
         return () => {
             if (frameRef.current) cancelAnimationFrame(frameRef.current)
+
         };
-    }, [])
+    }, [canvasRef, worldScene]);
 
     const renderLoop = (ts: number) => {
-        if (isCanvasLoaded(canvasRef)) {
+        if (isPropLoaded(canvasRef)) {
             movement(worldScene.current);
 
             ctxRef.current?.clearRect(
@@ -52,5 +65,5 @@ export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
         frameRef.current = requestAnimationFrame(renderLoop)
     }
 
-    return <canvas ref={canvasRef} width="640" height="480" />
+    return <canvas ref={canvasRef} />
 }
