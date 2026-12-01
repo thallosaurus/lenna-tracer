@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react"
-import Frame, { type MapProps, type WorldScene } from "./Frame";
+import { type MapProps } from "./Frame";
 import { movement, pointerMove, registerAcquireLock, registerKeyHandler } from "./Camera";
 import type { WorkerMessage } from "./worker/status";
 
