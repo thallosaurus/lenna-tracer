@@ -15,7 +15,10 @@ const inputState = new Map<string, boolean>([["w", false], ["a", false], [
  */
 export function movement(props: WorldScene) {
 
-    const forward_ray = shootRays(props)
+    const forward_ray = shootRays(props, 1);
+    if (forward_ray[0] !== null) {
+        //console.log(forward_ray)
+    }
 
     const angle = props.angle * 2 * Math.PI;
 

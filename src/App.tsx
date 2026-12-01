@@ -1,10 +1,12 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 //import './App.css'
 import { TraceCanvas } from './Canvas'
 import { MapTiles } from './Frame'
+import { MapEditor } from './MapEditor';
 
 function App() {
-  const scene = useRef({
+
+  const [scene, setScene] = useState({
     mapHeight: 7,
     mapWidth: 7,
     map: [
@@ -25,11 +27,15 @@ function App() {
     angle: 0,
 
     fov: 90,
-  });
+  })
 
   return (
     <>
-      <TraceCanvas scene={scene.current} />
+      <MapEditor scene={scene} apply={(s) => setScene({
+        ...scene,
+        ...s
+      })} />
+      <TraceCanvas scene={scene} />
     </>
   )
 }

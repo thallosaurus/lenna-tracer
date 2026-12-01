@@ -15,7 +15,8 @@ export type ViewProps = {
         },
     },
     angle: number,
-    fov: number
+    fov: number,
+    renderDistance?: number
 }
 
 export enum MapTiles {
@@ -195,7 +196,7 @@ const Background = (scene: WorldScene, ctx: CanvasRenderingContext2D, ts: number
     }
 }
 
-export const shootRays = (scene: WorldScene, count: number | null = null) => {
+export const shootRays = (scene: WorldScene, count: number | null = null, distance = scene.mapWidth + scene.mapHeight) => {
     const { fov, angle } = scene;
 
     const walls: (RayHit | null)[] = [];
@@ -220,7 +221,8 @@ export const shootRays = (scene: WorldScene, count: number | null = null) => {
                 x: scene.camera.pos.x + 0.5,
                 y: scene.camera.pos.y + 0.5
             },
-            direction
+            direction,
+            distance
         );
 
 
@@ -252,7 +254,8 @@ type RayHit = {
 const castRay = (
     scene: WorldScene,
     origin: Position,
-    direction: Direction
+    direction: Direction,
+    maxSteps: number
 ): RayHit | null => {
 
     // Startposition im Grid
@@ -290,7 +293,7 @@ const castRay = (
         : (mapY + 1 - origin.y) * deltaDistY;
 
     // Maximal mögliche Anzahl an durchquerten Kacheln
-    const maxSteps = scene.mapWidth + scene.mapHeight;
+//    const maxSteps = scene.mapWidth + scene.mapHeight;
 
     for (let i = 0; i < maxSteps; i++) {
         let distance: number;

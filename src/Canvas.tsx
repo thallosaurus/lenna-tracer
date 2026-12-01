@@ -20,11 +20,10 @@ export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
     const frameRef = useRef<number | null>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const ctxRef = useRef<CanvasRenderingContext2D>(null);
-    const worldScene = useRef<WorldScene>(scene ?? null);
 
     useEffect(() => {
         if (isPropLoaded(canvasRef)) {
-            if (!isPropLoaded(worldScene)) {
+            if (!scene) {
                 throw new Error("missing world")
             }
 
@@ -34,7 +33,7 @@ export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
             resizeCanvas(canvasRef);
 
             ctxRef.current = canvasRef.current.getContext("2d");
-            pointerMove(worldScene.current, canvasRef);
+            pointerMove(scene, canvasRef);
             registerAcquireLock(canvasRef);
             registerKeyHandler()
             frameRef.current = requestAnimationFrame(renderLoop)         
@@ -43,11 +42,11 @@ export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
             if (frameRef.current) cancelAnimationFrame(frameRef.current)
 
         };
-    }, [canvasRef, worldScene]);
+    }, [canvasRef, scene]);
 
     const renderLoop = (ts: number) => {
         if (isPropLoaded(canvasRef)) {
-            movement(worldScene.current);
+            movement(scene);
 
             ctxRef.current?.clearRect(
                 0,
@@ -57,7 +56,7 @@ export const TraceCanvas = ({ scene }: { scene: WorldScene }) => {
             )
 
             Frame(
-                worldScene.current,
+                scene,
                 ctxRef.current!,
                 ts
             );
