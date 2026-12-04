@@ -1,61 +1,71 @@
 import { useEffect, useRef, type RefObject } from "react"
 import { type MapProps } from "./Frame";
-import { movement, pointerMove, registerAcquireLock, registerKeyHandler } from "./Camera";
-import type { WorkerMessage } from "./worker/status";
+import type { KeyDownEvent, KeyUpEvent, WorkerMessage } from "./worker/status";
 
 function isPropLoaded<T>(p: RefObject<T | null>): p is RefObject<T> {
     return p.current !== null;
 }
 
-function resizeUICanvas(canvas: RefObject<HTMLCanvasElement>) {
+function resizeUICanvas(canvas: HTMLCanvasElement) {
     const dpr = window.devicePixelRatio || 1;
 
-    canvas.current.width = window.innerWidth * dpr;
-    canvas.current.height = window.innerHeight * dpr;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
 
-    canvas.current.style.width = `${window.innerWidth}px`;
-    canvas.current.style.height = `${window.innerHeight}px`;
+    canvas.style.width = `${window.innerWidth}px`;
+    canvas.style.height = `${window.innerHeight}px`;
 }
 
 class CanvasController {
     buffer: SharedArrayBuffer | null = null;
-    worker = new Worker(new URL("./worker/worker.ts", import.meta.url), { type: "module" });
+    private worker = new Worker(new URL("./worker/worker.ts", import.meta.url), { type: "module" });
     ctx: CanvasRenderingContext2D
-    callbackId: number = 0;
+    callbackId: number;
 
     constructor(map: MapProps, uiCanvas: HTMLCanvasElement) {
         const ctx = uiCanvas.getContext("2d");
         if (ctx !== null) {
+            const { width, height } = ctx.canvas;
             this.ctx = ctx;
 
             this.worker.addEventListener("message", (e) => {
-                this.renderFrame(e.data);
+                this.workerMessage(e.data);
             });
-/*            sendWorkerMessage(this.worker, {
+
+            sendWorkerMessage(this.worker, {
                 msg: "map",
                 payload: map
-            });*/
+            })
+
+            this.setCanvasSize(width, height);
+
+            window.addEventListener("resize", (e) => {
+                this.setCanvasSize(window.innerWidth, window.innerHeight)
+            })
+
             this.callbackId = requestAnimationFrame(this.renderLoop.bind(this))
         } else throw new Error("failed to get frontend canvas context")
     }
 
-    renderLoop(ts: number) {
-        this.requestRender(ts);
-        requestAnimationFrame(this.renderLoop.bind(this));
+    sendCameraUpdate(movementX: number) {
+        sendWorkerMessage(this.worker, { msg: "camera", payload: movementX })
     }
 
-    sendBuffer() {
-        const { width: w, height: h } = this.ctx.canvas;
+    renderLoop(ts: number) {
+        this.requestRender(ts);
+        this.callbackId = requestAnimationFrame(this.renderLoop.bind(this));
+    }
 
-        this.buffer = new SharedArrayBuffer(w * h * 4)
+    private setCanvasSize(width: number, height: number) {
         sendWorkerMessage(this.worker, {
-            msg: "memory",
+            msg: "resize",
             payload: {
-                sab: this.buffer,
-                width: w,
-                height: h,
+                width,
+                height
             }
-        })
+        });
+
+        resizeUICanvas(this.ctx.canvas)
     }
 
     requestRender(ts: number) {
@@ -67,7 +77,18 @@ class CanvasController {
         })
     }
 
-    renderFrame(wmsg: WorkerMessage) {
+    renderFrame() {
+        if (this.buffer !== null) {
+            const pixels = new Uint8ClampedArray(this.buffer);
+            const { width: w, height: h } = this.ctx.canvas;
+            const imageData = this.ctx.createImageData(w, h);
+            imageData!.data.set(pixels);
+            this.ctx.putImageData(imageData, 0, 0)
+            //this. = requestAnimationFrame(workerLoop)
+        } else throw new Error("buffer is null")
+    }
+
+    workerMessage(wmsg: WorkerMessage) {
         //workerRef.current.addEventListener("message", (e) => {
 
         //console.log("ui", e.data);
@@ -76,20 +97,22 @@ class CanvasController {
         switch (wmsg.msg) {
             case "frame":
                 {
-                    if (this.buffer !== null) {
+                    this.renderFrame()
+                }
+                break;
 
-                        const pixels = new Uint8ClampedArray(this.buffer);
-                        const { width: w, height: h } = this.ctx.canvas;
-                        const imageData = this.ctx.createImageData(w, h);
-                        imageData!.data.set(pixels);
-                        this.ctx.putImageData(imageData, 0, 0)
-                        //this. = requestAnimationFrame(workerLoop)
-                    } else throw new Error("buffer is null")
+            case "memory":
+                {
+                    this.buffer = wmsg.payload.sab;
                 }
                 break;
         }
 
         //})
+    }
+
+    sendKeyEvent(e: KeyDownEvent | KeyUpEvent) {
+        sendWorkerMessage(this.worker, e);
     }
 }
 
@@ -100,124 +123,35 @@ export const TraceCanvas = ({ scene }: { scene: MapProps }) => {
 
     useEffect(() => {
         if (isPropLoaded(canvasRef)) {
-            resizeUICanvas(canvasRef);
+            resizeUICanvas(canvasRef.current);
 
             controller.current = new CanvasController(scene, canvasRef.current);
-            controller.current.sendBuffer();
+            //controller.current.sendBuffer();
+
+            canvasRef.current.addEventListener("click", async (e) => {
+                if (!document.pointerLockElement) {
+                    await canvasRef.current.requestPointerLock();
+                }
+            });
+
+            canvasRef.current.addEventListener("mousemove", (e) => {
+                controller.current?.sendCameraUpdate(e.movementX)
+            });
+
+            document.addEventListener("keydown", (e) => {
+                controller.current?.sendKeyEvent({
+                    msg: "keydown",
+                    payload: e.key
+                })
+            });
+            document.addEventListener("keyup", (e) => {
+                controller.current?.sendKeyEvent({
+                    msg: "keyup",
+                    payload: e.key
+                })
+            });
         }
     }, [canvasRef]);
-
-    return <canvas ref={canvasRef} />
-}
-
-export const TraceCanvasOld = ({ scene }: { scene: MapProps }) => {
-    const frameRef = useRef<number | null>(null);
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const ctxRef = useRef<CanvasRenderingContext2D>(null);
-
-    const workerRef = useRef<Worker | null>(null)
-    const bufferRef = useRef<SharedArrayBuffer>(null)
-
-    useEffect(() => {
-        workerRef.current = new Worker(new URL("./worker/worker.ts", import.meta.url), { type: "module" });
-        const view = {
-            camera: {
-                pos: {
-                    x: 3,
-                    y: 3,
-                },
-            },
-            angle: 0,
-
-            fov: 90,
-        }
-
-        const workerLoop = (ts: number) => {
-            movement({
-                ...scene,
-                ...view
-            });
-            if (isPropLoaded(workerRef)) {
-                sendWorkerMessage(workerRef.current, {
-                    msg: "render",
-                    payload: {
-                        ts
-                    }
-                })
-            }
-        }
-
-        if (isPropLoaded(canvasRef)) {
-            if (!scene) {
-                throw new Error("missing world")
-            }
-            ctxRef.current = canvasRef.current.getContext("2d");
-            resizeUICanvas(canvasRef);
-            const { width: w, height: h } = canvasRef.current;
-
-            bufferRef.current = new SharedArrayBuffer(w * h * 4);
-            const pixels = new Uint8ClampedArray(bufferRef.current);
-            workerRef.current.addEventListener("message", (e) => {
-
-                //console.log("ui", e.data);
-                let { msg } = (e.data as WorkerMessage);
-
-                switch (msg) {
-                    case "frame":
-                        {
-                            if (isPropLoaded(ctxRef)) {
-                                const imageData = ctxRef.current.createImageData(canvasRef.current.width, canvasRef.current.height);
-                                imageData!.data.set(pixels);
-                                ctxRef.current.putImageData(imageData, 0, 0)
-                            }
-                            frameRef.current = requestAnimationFrame(workerLoop)
-                        }
-                        break;
-                }
-
-            })
-            sendWorkerMessage(workerRef.current, {
-                msg: "memory",
-                payload: {
-                    sab: bufferRef.current,
-                    width: canvasRef.current.width,
-                    height: canvasRef.current.height,
-                }
-            })
-
-            sendWorkerMessage(workerRef.current, {
-                msg: "map",
-                payload: {
-                    map: scene
-                }
-            })
-
-            window.addEventListener("resize", (e) => {
-                resizeUICanvas(canvasRef);
-                if (workerRef.current) {
-                    sendWorkerMessage(workerRef.current, {
-                        msg: "resize",
-                        payload: {
-                            width: canvasRef.current.width,
-                            height: canvasRef.current.height,
-                        }
-                    })
-                }
-            });
-
-
-            pointerMove(view, canvasRef);
-            registerAcquireLock(canvasRef);
-            registerKeyHandler(() => {
-                //showMenu("mapEditor")
-            })
-            frameRef.current = requestAnimationFrame(workerLoop)
-        }
-        return () => {
-            if (frameRef.current) cancelAnimationFrame(frameRef.current)
-
-        };
-    }, [canvasRef, scene]);
 
     return <canvas ref={canvasRef} />
 }

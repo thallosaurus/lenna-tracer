@@ -18,6 +18,10 @@ function App() {
       MapTiles.Void, MapTiles.Wall, MapTiles.Wall, MapTiles.Void, MapTiles.Wall, MapTiles.Wall, MapTiles.Void,
       MapTiles.Void, MapTiles.Void, MapTiles.Void, MapTiles.Wall, MapTiles.Void, MapTiles.Void, MapTiles.Void,
     ],
+    playerOrigin: {
+      x: 3,
+      y: 3
+    }
   })
 
 
@@ -25,14 +29,11 @@ function App() {
 return (
   <>
     <UIProvider>
-
       <MapEditor scene={scene} apply={(s) => setScene({
         ...scene,
         ...s
       })} />
-      <TraceCanvas scene={{
-        ...scene
-      }} />
+      <TraceCanvas scene={scene} />
     </UIProvider>
   </>
 )

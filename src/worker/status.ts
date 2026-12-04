@@ -1,4 +1,4 @@
-import type { MapProps, Position, ViewProps, WorldScene } from "../Frame";
+import type { MapProps } from "../Frame";
 
 type MessageType = "memory" | "resize" | "frame" | "render";
 
@@ -7,12 +7,12 @@ export type Message<T, P> = {
     payload: P
 }
 
-export type WorkerMessage = MemoryMessage | ResizeMessage | RenderNextFrame | FrameMessage | LoadMap | ViewUpdate;
+export type WorkerMessage = MemoryMessage | ResizeMessage | RenderNextFrame | FrameMessage | LoadMap | KeyDownEvent | KeyUpEvent | CameraUpdate;
 
 type MemoryMessage = Message<"memory", {
     sab: SharedArrayBuffer,
-    width: number,
-    height: number,
+    //width: number,
+    //height: number,
 }>;
 
 type ResizeMessage = Message<"resize", {
@@ -24,6 +24,8 @@ type FrameMessage = Message<"frame", {}>;
 
 type RenderNextFrame = Message<"render", { ts: number }>;
 
-type LoadMap = Message<"map", { map: MapProps }>;
+type LoadMap = Message<"map", MapProps>;
 
-type ViewUpdate = Message<"view", { view: ViewProps }>;
+export type KeyDownEvent = Message<"keydown", string>;
+export type KeyUpEvent = Message<"keyup", string>;
+export type CameraUpdate = Message <"camera", number>;

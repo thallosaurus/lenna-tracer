@@ -4,10 +4,11 @@ const radsToDegrees = (rad: number) => (rad * 180.0) / Math.PI;
 export type MapProps = {
     mapHeight: number,
     mapWidth: number,
-    map: MapTiles[]
+    map: MapTiles[],
+    playerOrigin: Position
 }
 
-export type ViewProps = {
+export type GameState = {
     camera: {
         pos: {
             x: number,
@@ -31,7 +32,7 @@ export enum MapTiles {
     camera: CameraProperties
 }*/
 
-export type WorldScene = ViewProps & MapProps;
+export type WorldScene = GameState & MapProps;
 
 type Direction = {
     x: number,
