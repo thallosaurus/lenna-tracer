@@ -89,11 +89,6 @@ class CanvasController {
     }
 
     workerMessage(wmsg: WorkerMessage) {
-        //workerRef.current.addEventListener("message", (e) => {
-
-        //console.log("ui", e.data);
-        //let { msg } = (e.data as WorkerMessage);
-
         switch (wmsg.msg) {
             case "frame":
                 {
@@ -107,8 +102,6 @@ class CanvasController {
                 }
                 break;
         }
-
-        //})
     }
 
     sendKeyEvent(e: KeyDownEvent | KeyUpEvent) {
@@ -119,7 +112,6 @@ class CanvasController {
 export const TraceCanvas = ({ scene }: { scene: MapProps }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const controller = useRef<CanvasController>(null);
-
 
     useEffect(() => {
         if (isPropLoaded(canvasRef)) {

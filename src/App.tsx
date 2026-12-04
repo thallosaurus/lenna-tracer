@@ -24,19 +24,17 @@ function App() {
     }
   })
 
-
-
-return (
-  <>
-    <UIProvider>
-      <MapEditor scene={scene} apply={(s) => setScene({
-        ...scene,
-        ...s
-      })} />
-      <TraceCanvas scene={scene} />
-    </UIProvider>
-  </>
-)
+  return (
+    <>
+      <UIProvider>
+        <MapEditor scene={scene} apply={(s) => setScene({
+          ...scene,
+          ...s
+        })} />
+        <TraceCanvas scene={scene} />
+      </UIProvider>
+    </>
+  )
 }
 
 export default App
